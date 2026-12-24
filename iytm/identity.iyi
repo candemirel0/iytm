@@ -263,6 +263,8 @@ pub def guid(text : String) : LibIytmOle::Guid
   g
 end
 {% else %}
+# App identity on Linux: reads the region from LC_ALL/LANG and sets X11
+# WM_CLASS on the window so desktop panels show "iytm" instead of "kilim".
 @[Unsafe("sets X11 WM_CLASS property on the window")]
 module iytm/identity
 
@@ -278,6 +280,7 @@ lib ::LibIytmX11
   fun XCloseDisplay(dpy : Void*) : Int32
 end
 
+# Two-letter country code from LC_ALL or LANG ("TR", "US"); "TR" when unset.
 pub def region : String
   loc = Program.env("LC_ALL") || Program.env("LANG") || ""
   if idx = loc.index('_')
@@ -291,6 +294,8 @@ pub def take_app_id : Nil
   nil
 end
 
+# Sets X11 WM_CLASS (atom 67, STRING 31) to APP_ID so the window manager
+# groups the window under "iytm" and matches its .desktop entry.
 pub def show_icon(win : Kilim::Window::Window) : Nil
   dpy = LibIytmX11.XOpenDisplay(Pointer(UInt8).new(0_u64))
   return nil if dpy.address == 0

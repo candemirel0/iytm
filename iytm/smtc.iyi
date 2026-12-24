@@ -367,6 +367,7 @@ def guid(text : String) : LibIytmRt::Guid
   g
 end
 {% else %}
+# No-op SMTC stub on non-Windows platforms.
 module iytm/smtc
 
 import github.com/tuntii/kilim
